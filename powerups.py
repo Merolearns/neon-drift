@@ -34,6 +34,14 @@ class PowerUp:
         self.t += dt
         self.life -= dt
         self.pos += self.vel * dt
+        # bounce off the side walls: the sideways drift used to carry
+        # a pickup past the edge, where the player (clamped to
+        # WIDTH - PLAYER_RADIUS) can never get within pickup range -
+        # it sat invisible and uncollectible for its whole lifetime
+        if self.pos.x < self.radius or self.pos.x > config.WIDTH - self.radius:
+            self.pos.x = max(self.radius,
+                             min(config.WIDTH - self.radius, self.pos.x))
+            self.vel.x *= -1
         if self.life <= 0 or self.pos.y > config.HEIGHT + 20:
             self.dead = True
 
