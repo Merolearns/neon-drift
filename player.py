@@ -67,7 +67,12 @@ class Player:
         shots = []
         cd = config.RAPID_FIRE_CD if self.has("rapid") else config.PLAYER_FIRE_CD
         if self.fire_timer <= 0:
-            self.fire_timer = cd
+            # carry the overshoot into the next cooldown instead of
+            # discarding it, or the frame-quantized interval runs
+            # slower than configured (rapid fire lost ~16% of its
+            # rate). dt is clamped below the smallest cooldown, so
+            # one += always lands back above zero.
+            self.fire_timer += cd
             shots = self._make_shots()
         return shots
 
