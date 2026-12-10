@@ -269,7 +269,11 @@ class Game:
                 b.dead = True
                 self._damage_player("shot")
                 break
-        # powerups vs player
+        # powerups vs player - not after a fatal hit this same
+        # frame: the dead ship used to still collect, putting
+        # shield charges and a timer bar on the game-over screen
+        if not p.alive:
+            return
         for pu in self.powerups:
             if pu.dead:
                 continue
