@@ -82,8 +82,9 @@ class Game:
     def start_game(self):
         self.reset_run()
         self.state = "playing"
+        # _next_wave plays the wave jingle itself; playing it again
+        # here doubled the sound on the first wave only
         self._next_wave()
-        self.sounds.wave()
 
     def to_menu(self):
         self.state = "menu"
