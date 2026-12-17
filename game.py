@@ -168,6 +168,9 @@ class Game:
 
     # --- update ---
     def update(self, dt, keys):
+        if self.state == "paused":
+            return  # freeze everything, banner included - it used to
+            # expire behind the pause overlay unseen
         self.starfield.update(dt)
         self.particles.update(dt)
         if self.banner_t > 0:
