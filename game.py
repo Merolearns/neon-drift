@@ -262,6 +262,12 @@ class Game:
             if e.dead:
                 continue
             if _dist(e.pos, p.pos) < e.radius + p.radius * 0.8:
+                # an invulnerable ship takes no hit (hit() returns
+                # None), so killing the enemy here let the mercy
+                # window clear rammers for free - it flies through
+                # instead and stays a threat once the window ends
+                if p.invuln > 0:
+                    continue
                 e.dead = True
                 self.particles.explosion(e.pos.x, e.pos.y, e.color)
                 self._damage_player("ram")
