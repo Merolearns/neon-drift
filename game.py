@@ -276,6 +276,12 @@ class Game:
             if b.friendly or b.dead:
                 continue
             if _dist(b.pos, p.pos) < b.radius + p.radius * 0.8:
+                # same rule as ramming above: an invulnerable ship
+                # takes no hit, so don't let it eat the bullet for
+                # free - it flies through and stays a threat once
+                # the mercy window ends
+                if p.invuln > 0:
+                    continue
                 b.dead = True
                 self._damage_player("shot")
                 break
