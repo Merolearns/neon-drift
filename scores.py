@@ -14,7 +14,15 @@ class ScoreDB:
         # new - sqlite won't create missing folders, it just fails
         parent = os.path.dirname(os.path.abspath(self.path))
         os.makedirs(parent, exist_ok=True)
-        self._init()
+        try:
+            self._init()
+        except sqlite3.DatabaseError:
+            # a corrupted/truncated db (crash mid-write, disk hiccup)
+            # bricked every launch - the game builds ScoreDB before the
+            # menu. Move the bad file aside and start fresh instead;
+            # the old scores are gone, but the game runs.
+            os.replace(self.path, self.path + ".corrupt")
+            self._init()
 
     def _connect(self):
         return sqlite3.connect(self.path)

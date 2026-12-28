@@ -42,3 +42,15 @@ def test_missing_parent_dir_is_created(tmp_path, monkeypatch):
     assert os.path.isfile(str(nested))
     db.add_score("ACE", 100, 3)
     assert db.top() == [("ACE", 100, 3)]
+
+
+def test_corrupt_db_is_moved_aside_and_rebuilt(tmp_path):
+    # a garbage scores.db raised DatabaseError in ScoreDB() and, since
+    # Game builds it before the menu, bricked every launch for good
+    bad = tmp_path / "scores.db"
+    bad.write_bytes(b"garbage, not sqlite at all")
+    db = ScoreDB(str(bad))
+    assert db.top() == []
+    assert (tmp_path / "scores.db.corrupt").exists()
+    db.add_score("ACE", 100, 3)
+    assert db.top()[0][1] == 100
